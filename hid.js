@@ -16,6 +16,14 @@ const FILTERS = PRODUCT_IDS.flatMap((productId) => [
 const hasPage = (d, page) => d.collections.some((c) => c.usagePage === page);
 const isX3 = (d) => d.vendorId === VENDOR_ID && PRODUCT_IDS.includes(d.productId);
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
+const hex4 = (n) => '0x' + n.toString(16).padStart(4, '0');
+
+/** One line about what the browser exposes for a device, for the packet log. */
+export function describeDevice(d) {
+  const cols = d.collections.map((c) =>
+    `page ${hex4(c.usagePage)} usage ${hex4(c.usage)} (in ${c.inputReports.length}, feature ${c.featureReports.length})`);
+  return `"${d.productName || 'unnamed'}" PID ${hex4(d.productId)}: ${cols.join(', ') || 'no collections'}`;
+}
 
 export class X3Transport extends EventTarget {
   static get supported() {
@@ -37,7 +45,7 @@ export class X3Transport extends EventTarget {
         if (this.devices.includes(e.device)) this.close('Mouse unplugged or receiver removed');
       });
       navigator.hid.addEventListener('connect', (e) => {
-        if (!this.config && isX3(e.device)) this.reconnect();
+        if (!this.config && isX3(e.device)) this.reconnect().catch(() => {});
       });
     }
   }
@@ -71,7 +79,14 @@ export class X3Transport extends EventTarget {
     // If both cable and receiver are present, prefer the cable.
     granted.sort((a, b) => (b.productId === PRODUCT_ID_WIRED) - (a.productId === PRODUCT_ID_WIRED));
     const config = granted.find((d) => hasPage(d, CONFIG_USAGE_PAGE));
-    if (!config) return false;
+    if (!config) {
+      // Seen on Windows: the mouse is listed, but Chrome hides the 0x000B
+      // collection because the firmware declares no fields in it.
+      const err = new Error('Chrome can see the mouse but not its settings channel, so it cannot change settings this way.');
+      err.code = 'NO_CONFIG_CHANNEL';
+      err.details = granted.map(describeDevice).join('; ');
+      throw err;
+    }
     const group = granted.filter((d) => d.productId === config.productId);
 
     for (const d of group) {

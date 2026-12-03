@@ -93,6 +93,12 @@ function log(dir, bytes, note = '') {
   pre.textContent = (line + pre.textContent).slice(0, 20000);
 }
 
+function logNote(text) {
+  const time = new Date().toLocaleTimeString([], { hour12: false });
+  const pre = $('log');
+  pre.textContent = (`${time} ${text}\n` + pre.textContent).slice(0, 20000);
+}
+
 function banner(kind, title, html) {
   const b = el('div', { className: `banner ${kind}`, innerHTML: `<strong>${title}</strong>${html}` });
   $('banners').append(b);
@@ -273,7 +279,12 @@ async function connectDirect() {
     const ok = await hid.request();
     if (!ok) toast('No Attack Shark X3 selected');
   } catch (err) {
-    if (err.name !== 'NotFoundError') toast(err.message, true);
+    if (err.code === 'NO_CONFIG_CHANNEL') {
+      logNote(`Browser sees: ${err.details}`);
+      toast(err.message + (helper ? ' Use the Windows helper instead.' : ' Details are in the packet log.'), true);
+    } else if (err.name !== 'NotFoundError') {
+      toast(err.message, true);
+    }
   }
 }
 
