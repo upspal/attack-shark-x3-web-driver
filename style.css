@@ -75,6 +75,7 @@ label.inline { display: flex; align-items: center; gap: 8px; color: var(--muted)
 .toggle { display: flex; align-items: flex-start; gap: 10px; cursor: pointer; font-size: 14px; }
 .toggle input { width: 18px; height: 18px; margin: 1px 0 0; flex: none; accent-color: var(--accent); }
 .toggle .t-name { display: block; }
+.f-desc { margin: 6px 0 0; color: var(--muted); font-size: 12.5px; line-height: 1.4; }
 .toggle .t-desc { display: block; margin-top: 2px; color: var(--muted); font-size: 12.5px; line-height: 1.4; }
 
 /* DPI list */

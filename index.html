@@ -38,15 +38,18 @@
       <h2 id="h-perf">Performance</h2>
       <div class="field">
         <span class="label">Polling rate</span>
-        <div class="seg" id="polling" role="radiogroup" aria-label="Polling rate"></div>
+        <div class="seg" id="polling" role="radiogroup" aria-label="Polling rate" aria-describedby="d-polling"></div>
+        <p class="f-desc" id="d-polling">How many times per second the mouse reports to the PC. 1000 Hz is the most responsive and the usual choice for games; lower rates save a little battery and CPU.</p>
       </div>
       <div class="field">
         <span class="label">Lift-off distance</span>
-        <div class="seg" id="lod" role="radiogroup" aria-label="Lift-off distance"></div>
+        <div class="seg" id="lod" role="radiogroup" aria-label="Lift-off distance" aria-describedby="d-lod"></div>
+        <p class="f-desc" id="d-lod">How high you can lift the mouse before the cursor stops tracking. 1 mm stops the cursor drifting when you lift and reposition; 2 mm is more forgiving on uneven or soft mousepads.</p>
       </div>
       <div class="field">
         <label class="label" for="debounce">Key response (debounce) <output id="debounce-out"></output></label>
-        <input type="range" id="debounce" min="2" max="50" step="2">
+        <input type="range" id="debounce" min="2" max="50" step="2" aria-describedby="d-debounce">
+        <p class="f-desc" id="d-debounce">How long the mouse waits to confirm a click. Lower is faster; raise it if you get unwanted double-clicks from a single press, which worn switches can cause.</p>
       </div>
       <div class="toggles">
         <label class="toggle"><input type="checkbox" id="motion-sync" aria-describedby="d-motion">
