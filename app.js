@@ -1,13 +1,35 @@
 import * as P from './protocol.js';
-import { X3Transport, DemoTransport } from './hid.js';
+import { X3Transport, DemoTransport, HelperTransport } from './hid.js';
+
+// -------------------------------------------------------------- transport --
+// WebHID everywhere except Windows, where Chrome refuses this mouse's feature
+// reports and the local helper (windows/x3-helper.cmd) does the writing.
+// ?demo fakes a mouse; ?helper forces the helper on any OS.
+
+const params = new URLSearchParams(location.search);
+const demo = params.has('demo');
+const onWindows = /Windows/i.test(navigator.userAgentData?.platform || navigator.userAgent);
+const helper = !demo && (onWindows || params.has('helper')) ? attach(new HelperTransport()) : null;
+let webhid = null;
+let hid = demo ? attach(new DemoTransport()) : helper ?? getWebHid();
+
+function getWebHid() {
+  return (webhid ??= attach(new X3Transport()));
+}
+
+function attach(t) {
+  t.addEventListener('connect', () => { hid = t; onConnect(); });
+  t.addEventListener('disconnect', (e) => { if (t === hid) setConnected(false, e.detail); });
+  t.addEventListener('sent', (e) => log('▶', e.detail));
+  t.addEventListener('status', (e) => { if (t === hid) onStatus(e.detail); });
+  return t;
+}
 
 // ------------------------------------------------------------------ state --
 // The mouse cannot report its settings, so this page is the source of truth.
 // `cfg` is what the UI shows; `applied` is what was last written successfully.
 
 const STORE = 'x3-driver:v1';
-const demo = new URLSearchParams(location.search).has('demo');
-const hid = demo ? new DemoTransport() : new X3Transport();
 
 const saved = load();
 let cfg = saved?.cfg ?? P.factoryConfig();
@@ -72,8 +94,11 @@ function log(dir, bytes, note = '') {
 }
 
 function banner(kind, title, html) {
-  $('banners').append(el('div', { className: `banner ${kind}`, innerHTML: `<strong>${title}</strong>${html}` }));
+  const b = el('div', { className: `banner ${kind}`, innerHTML: `<strong>${title}</strong>${html}` });
+  $('banners').append(b);
+  return b;
 }
+let helperBanner = null;
 
 function segmented(container, options, get, set) {
   container.replaceChildren(
@@ -191,6 +216,7 @@ function setConnected(on, detail) {
   s.textContent = on ? `Connected · ${hid.mode}` : 'Not connected';
   $('connect').textContent = on ? 'Disconnect' : 'Connect mouse';
   if (!on) $('battery').hidden = true;
+  if (!on && helperBanner) helperBanner.hidden = false;
   if (!on && detail) toast(detail);
   updateDirty();
 }
@@ -221,13 +247,29 @@ function showWindowsNote() {
   if (windowsNoteShown) return;
   windowsNoteShown = true;
   banner('bad', 'The browser refused to write to the mouse',
-    'The X3 firmware declares its settings channel in a way Chrome/Edge on <b>Windows</b> does not recognise, so writes are blocked there. ' +
-    'This page works on Linux, macOS and ChromeOS. See the README for details.');
+    'The X3 firmware declares its settings channel in a way Chrome/Edge on Windows does not recognise, so direct writes are blocked. ' +
+    (helper ? 'Use the Windows helper described above instead.' : 'On Windows, open this page with <code>?helper</code> and run the Windows helper. See the README.'));
 }
 
 async function connectClicked() {
   try {
     if (hid.connected) return await hid.close();
+    if (helper) {
+      hid = helper;
+      if (!(await helper.probe())) return toast('Start the Windows helper first (steps at the top), then click Connect.', true);
+      return await helper.request();
+    }
+    await connectDirect();
+  } catch (err) {
+    toast(err.message, true);
+  }
+}
+
+async function connectDirect() {
+  try {
+    if (hid.connected) await hid.close();
+    hid = getWebHid();
+    if (!X3Transport.supported) return toast('This browser has no WebHID. Use Chrome or Edge.', true);
     const ok = await hid.request();
     if (!ok) toast('No Attack Shark X3 selected');
   } catch (err) {
@@ -235,8 +277,20 @@ async function connectClicked() {
   }
 }
 
+// Connects as soon as the helper is started, without another click.
+function watchHelper() {
+  const tick = async () => {
+    if (!hid.connected && document.visibilityState === 'visible' && (await helper.probe())) {
+      await helper.request().catch(() => {});
+    }
+    setTimeout(tick, 3000);
+  };
+  tick();
+}
+
 function onConnect() {
   setConnected(true);
+  if (helperBanner) helperBanner.hidden = hid === helper;
   if (!hid.featureReportsDeclared && /Win/.test(navigator.platform)) showWindowsNote();
   if (!applied) toast('Connected. Review the settings, then Apply to sync the mouse with this page.');
   hid.requestStatus().catch(() => {});
@@ -305,18 +359,22 @@ function wire() {
   $('angle-snap').onchange = (e) => change((c) => (c.angleSnap = e.target.checked));
   $('ripple').onchange = (e) => change((c) => (c.ripple = e.target.checked));
 
-  hid.addEventListener('connect', onConnect);
-  hid.addEventListener('disconnect', (e) => setConnected(false, e.detail));
-  hid.addEventListener('sent', (e) => log('▶', e.detail));
-  hid.addEventListener('status', (e) => onStatus(e.detail));
-
   window.addEventListener('beforeunload', (e) => {
     if (hid.connected && applied && isDirty()) e.preventDefault();
   });
 }
 
 function init() {
-  if (!X3Transport.supported && !demo) {
+  if (helper) {
+    helperBanner = banner('warn', 'Windows: start the helper first',
+      'Chrome on Windows cannot send settings to this mouse by itself, so a small helper program does the writing.' +
+      '<ol><li><a href="windows/x3-helper.cmd" download>Download x3-helper.cmd</a> ' +
+      '(<a href="https://github.com/upspal/attack-shark-x3-web-driver/blob/main/windows/x3-helper.cs" target="_blank" rel="noopener">source</a>).</li>' +
+      '<li>Double-click it. If Windows SmartScreen warns you, choose <b>More info</b> and then <b>Run anyway</b>. Leave its window open.</li>' +
+      '<li>This page connects by itself. If the browser asks whether this site may access apps on this device, choose <b>Allow</b>.</li></ol>' +
+      '<button type="button" class="btn ghost small" id="direct">Try direct USB instead</button>');
+    $('direct').onclick = connectDirect;
+  } else if (!X3Transport.supported && !demo) {
     banner('bad', 'This browser does not support WebHID',
       'Open this page in Chrome, Edge, Opera or another Chromium-based browser on desktop. Firefox and Safari cannot talk to USB HID devices. ' +
       'You can still <a href="?demo">try the demo</a>.');
@@ -331,7 +389,8 @@ function init() {
 
   wire();
   render();
-  if (X3Transport.supported || demo) hid.reconnect().catch(() => {});
+  if (helper) watchHelper();
+  else if (X3Transport.supported || demo) hid.reconnect().catch(() => {});
 }
 
 init();

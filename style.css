@@ -122,3 +122,8 @@ details[open] summary::before { content: "▾"; }
   .bar-actions .btn { padding: 7px 6px; font-size: 13px; }
   body { padding-bottom: 110px; }
 }
+
+.banner ol { margin: 8px 0 10px; padding-left: 20px; }
+.banner li { margin: 3px 0; }
+.banner a { color: var(--accent); }
+.btn.small { padding: 5px 10px; font-size: 13px; }

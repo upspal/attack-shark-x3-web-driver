@@ -147,3 +147,85 @@ export class DemoTransport extends EventTarget {
   }
   emit(bytes) { this.dispatchEvent(new CustomEvent('status', { detail: Uint8Array.from(bytes) })); }
 }
+
+/**
+ * Windows: Chrome there refuses feature reports to this mouse, so packets go
+ * to the local helper (windows/x3-helper.cmd), which calls HidD_SetFeature.
+ */
+export class HelperTransport extends EventTarget {
+  static BASE = 'http://127.0.0.1:7331';
+  static supported = true;
+  config = null;
+  featureReportsDeclared = true;
+  seq = -1;
+
+  get connected() { return !!this.config; }
+  get mode() { return (this.config?.productId === PRODUCT_ID_WIRED ? 'Wired' : '2.4 GHz') + ' · via helper'; }
+
+  async call(path, init = {}, timeoutMs = 4000) {
+    const res = await fetch(HelperTransport.BASE + path, { ...init, signal: AbortSignal.timeout(timeoutMs) });
+    const body = await res.json();
+    if (!body.ok && body.ok !== undefined) throw new Error(body.error || `Helper error ${res.status}`);
+    return body;
+  }
+
+  /** Returns the helper's /info, or null if it is not running. */
+  async probe() {
+    try {
+      return await this.call('/info', {}, 1500);
+    } catch {
+      return null;
+    }
+  }
+
+  async request() { return this.reconnect(); }
+
+  async reconnect() {
+    const info = await this.probe();
+    if (!info) throw new Error('The Windows helper is not running. Start x3-helper.cmd, then click Connect.');
+    if (!info.connected) throw new Error('The helper is running but cannot see the mouse. Plug in the receiver or the cable.');
+    this.config = info;
+    this.seq = (await this.call('/events?after=-1')).seq;
+    this.dispatchEvent(new CustomEvent('connect'));
+    this.pollEvents();
+    return true;
+  }
+
+  async close(reason) {
+    this.config = null;
+    this.dispatchEvent(new CustomEvent('disconnect', { detail: reason }));
+  }
+
+  async pollEvents() {
+    while (this.config) {
+      try {
+        const ev = await this.call(`/events?after=${this.seq}`, {}, 25000);
+        if (!this.config) return;
+        this.seq = ev.seq;
+        for (const hex of ev.frames) {
+          this.dispatchEvent(new CustomEvent('status', { detail: Uint8Array.from(hex.split(' '), (x) => parseInt(x, 16)) }));
+        }
+      } catch {
+        if (!this.config) return;
+        if (!(await this.probe())) return this.close('The Windows helper stopped');
+        await sleep(1000);
+      }
+    }
+  }
+
+  async send(packet) { return this.sendAll([packet]); }
+
+  async sendAll(packets) {
+    if (!this.config) throw new Error('Mouse not connected');
+    for (const p of packets) this.dispatchEvent(new CustomEvent('sent', { detail: p }));
+    const body = packets.map((p) => Array.from(p, (x) => x.toString(16).padStart(2, '0')).join(' ')).join('\n');
+    try {
+      await this.call('/send', { method: 'POST', headers: { 'Content-Type': 'text/plain' }, body });
+    } catch (err) {
+      if (!(await this.probe())) await this.close('The Windows helper stopped');
+      throw err;
+    }
+  }
+
+  requestStatus() { return this.send(buildCommit()); }
+}
