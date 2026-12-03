@@ -1,0 +1,100 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Attack Shark X3 — Web Driver</title>
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><rect x='9' y='3' width='14' height='26' rx='7' fill='%2322d3ee'/><rect x='15' y='7' width='2' height='6' rx='1' fill='%230b0f14'/></svg>">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <header class="top">
+    <div class="brand">
+      <h1>Attack Shark X3</h1>
+      <span class="sub">Web driver · unofficial</span>
+    </div>
+    <div class="device">
+      <span id="battery" class="chip" hidden title=""></span>
+      <span id="status" class="chip status off">Not connected</span>
+      <button id="connect" class="btn primary">Connect mouse</button>
+    </div>
+  </header>
+
+  <div id="banners"></div>
+
+  <main>
+    <section class="card wide" aria-labelledby="h-dpi">
+      <div class="card-head">
+        <h2 id="h-dpi">DPI stages</h2>
+        <label class="inline">Stages
+          <select id="stage-count"></select>
+        </label>
+      </div>
+      <p class="hint">Pick the active stage with the radio button. The DPI button on the mouse cycles through enabled stages; the LED shows each stage's colour.</p>
+      <ol id="dpi-list" class="dpi-list"></ol>
+    </section>
+
+    <section class="card" aria-labelledby="h-perf">
+      <h2 id="h-perf">Performance</h2>
+      <div class="field">
+        <span class="label">Polling rate</span>
+        <div class="seg" id="polling" role="radiogroup" aria-label="Polling rate"></div>
+      </div>
+      <div class="field">
+        <span class="label">Lift-off distance</span>
+        <div class="seg" id="lod" role="radiogroup" aria-label="Lift-off distance"></div>
+      </div>
+      <div class="field">
+        <label class="label" for="debounce">Key response (debounce) <output id="debounce-out"></output></label>
+        <input type="range" id="debounce" min="2" max="50" step="2">
+      </div>
+      <div class="toggles">
+        <label class="toggle"><input type="checkbox" id="motion-sync"><span>Motion sync</span></label>
+        <label class="toggle"><input type="checkbox" id="angle-snap"><span>Angle snapping</span></label>
+        <label class="toggle"><input type="checkbox" id="ripple"><span>Ripple control</span></label>
+      </div>
+    </section>
+
+    <section class="card" aria-labelledby="h-btn">
+      <h2 id="h-btn">Buttons</h2>
+      <div id="buttons" class="buttons"></div>
+    </section>
+
+    <section class="card" aria-labelledby="h-pwr">
+      <h2 id="h-pwr">Power</h2>
+      <div class="field">
+        <label class="label" for="sleep">Sleep after <output id="sleep-out"></output></label>
+        <input type="range" id="sleep" min="0.5" max="30" step="0.5">
+      </div>
+      <div class="field">
+        <label class="label" for="deep">Deep sleep after <output id="deep-out"></output></label>
+        <input type="range" id="deep" min="1" max="60" step="1">
+      </div>
+      <p class="hint">Applies in wireless mode. Shorter timers save battery; the mouse wakes on movement or a click.</p>
+    </section>
+
+    <section class="card wide" aria-labelledby="h-log">
+      <details id="log-details">
+        <summary><h2 id="h-log">Packet log</h2></summary>
+        <p class="hint">Every report sent to the mouse and every status frame received from it, as raw bytes.</p>
+        <pre id="log" class="log"></pre>
+      </details>
+    </section>
+  </main>
+
+  <footer class="bar">
+    <span id="dirty" class="dirty">All changes applied</span>
+    <div class="bar-actions">
+      <button id="export" class="btn ghost">Export</button>
+      <button id="import" class="btn ghost">Import</button>
+      <input type="file" id="import-file" accept="application/json" hidden>
+      <button id="reset" class="btn ghost">Factory defaults</button>
+      <button id="apply" class="btn primary" disabled>Apply to mouse</button>
+    </div>
+  </footer>
+
+  <div id="toast" class="toast" role="status" aria-live="polite"></div>
+
+  <script type="module" src="app.js"></script>
+</body>
+</html>

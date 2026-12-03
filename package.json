@@ -1,0 +1,12 @@
+{
+  "name": "attack-shark-x3-web-driver",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "Browser-based (WebHID) configurator for the Attack Shark X3 mouse",
+  "scripts": {
+    "test": "node --test test/protocol.test.mjs",
+    "start": "python3 -m http.server 8080"
+  },
+  "license": "MIT"
+}
