@@ -36,31 +36,22 @@
 
     <section class="card" aria-labelledby="h-perf">
       <h2 id="h-perf">Performance</h2>
-      <div class="field">
+      <div class="field" title="Reports per second to the PC. 1000 Hz is the most responsive.">
         <span class="label">Polling rate</span>
-        <div class="seg" id="polling" role="radiogroup" aria-label="Polling rate" aria-describedby="d-polling"></div>
-        <p class="f-desc" id="d-polling">How many times per second the mouse reports to the PC. 1000 Hz is the most responsive and the usual choice for games; lower rates save a little battery and CPU.</p>
+        <div class="seg" id="polling" role="radiogroup" aria-label="Polling rate"></div>
       </div>
-      <div class="field">
+      <div class="field" title="How high you can lift the mouse before tracking stops. 1 mm reduces drift when repositioning.">
         <span class="label">Lift-off distance</span>
-        <div class="seg" id="lod" role="radiogroup" aria-label="Lift-off distance" aria-describedby="d-lod"></div>
-        <p class="f-desc" id="d-lod">How high you can lift the mouse before the cursor stops tracking. 1 mm stops the cursor drifting when you lift and reposition; 2 mm is more forgiving on uneven or soft mousepads.</p>
+        <div class="seg" id="lod" role="radiogroup" aria-label="Lift-off distance"></div>
       </div>
-      <div class="field">
+      <div class="field" title="Delay before a click is confirmed. Raise it if single clicks register as doubles.">
         <label class="label" for="debounce">Key response (debounce) <output id="debounce-out"></output></label>
-        <input type="range" id="debounce" min="2" max="50" step="2" aria-describedby="d-debounce">
-        <p class="f-desc" id="d-debounce">How long the mouse waits to confirm a click. Lower is faster; raise it if you get unwanted double-clicks from a single press, which worn switches can cause.</p>
+        <input type="range" id="debounce" min="2" max="50" step="2">
       </div>
       <div class="toggles">
-        <label class="toggle"><input type="checkbox" id="motion-sync" aria-describedby="d-motion">
-          <span><span class="t-name">Motion sync</span>
-          <span class="t-desc" id="d-motion">Times each sensor reading to line up with the polling rate, so every update carries fresh data. Tracking feels a little smoother and more consistent, at the cost of a tiny delay (about 0.5 ms at 1000 Hz).</span></span></label>
-        <label class="toggle"><input type="checkbox" id="angle-snap" aria-describedby="d-angle">
-          <span><span class="t-name">Angle snapping</span>
-          <span class="t-desc" id="d-angle">Straightens slightly wobbly movements into perfectly horizontal or vertical lines. Handy for drawing or design work; most gamers leave it off because it fights small aim corrections.</span></span></label>
-        <label class="toggle"><input type="checkbox" id="ripple" aria-describedby="d-ripple">
-          <span><span class="t-name">Ripple control</span>
-          <span class="t-desc" id="d-ripple">Smooths out cursor jitter, mainly at high DPI. Steadier cursor, but slightly more delay. Only worth turning on if the cursor looks shaky at your DPI.</span></span></label>
+        <label class="toggle" title="Lines up sensor readings with the polling rate for smoother tracking. Adds about 0.5 ms delay."><input type="checkbox" id="motion-sync"><span>Motion sync</span></label>
+        <label class="toggle" title="Straightens wobbly movements into straight lines. Usually best off for gaming."><input type="checkbox" id="angle-snap"><span>Angle snapping</span></label>
+        <label class="toggle" title="Smooths cursor jitter at high DPI, with slightly more delay."><input type="checkbox" id="ripple"><span>Ripple control</span></label>
       </div>
     </section>
 

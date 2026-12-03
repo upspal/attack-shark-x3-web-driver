@@ -71,12 +71,9 @@ label.inline { display: flex; align-items: center; gap: 8px; color: var(--muted)
 .seg button { font: inherit; font-size: 13.5px; border: 0; background: transparent; color: var(--muted); padding: 6px 12px; border-radius: 6px; cursor: pointer; }
 .seg button[aria-checked=true] { background: var(--accent); color: var(--accent-ink); font-weight: 600; }
 
-.toggles { display: grid; gap: 14px; }
-.toggle { display: flex; align-items: flex-start; gap: 10px; cursor: pointer; font-size: 14px; }
-.toggle input { width: 18px; height: 18px; margin: 1px 0 0; flex: none; accent-color: var(--accent); }
-.toggle .t-name { display: block; }
-.f-desc { margin: 6px 0 0; color: var(--muted); font-size: 12.5px; line-height: 1.4; }
-.toggle .t-desc { display: block; margin-top: 2px; color: var(--muted); font-size: 12.5px; line-height: 1.4; }
+.toggles { display: grid; gap: 10px; }
+.toggle { display: flex; align-items: center; gap: 10px; cursor: pointer; font-size: 14px; }
+.toggle input { width: 18px; height: 18px; accent-color: var(--accent); }
 
 /* DPI list */
 .dpi-list { list-style: none; margin: 0; padding: 0; display: grid; gap: 8px; }
