@@ -49,9 +49,15 @@
         <input type="range" id="debounce" min="2" max="50" step="2">
       </div>
       <div class="toggles">
-        <label class="toggle"><input type="checkbox" id="motion-sync"><span>Motion sync</span></label>
-        <label class="toggle"><input type="checkbox" id="angle-snap"><span>Angle snapping</span></label>
-        <label class="toggle"><input type="checkbox" id="ripple"><span>Ripple control</span></label>
+        <label class="toggle"><input type="checkbox" id="motion-sync" aria-describedby="d-motion">
+          <span><span class="t-name">Motion sync</span>
+          <span class="t-desc" id="d-motion">Times each sensor reading to line up with the polling rate, so every update carries fresh data. Tracking feels a little smoother and more consistent, at the cost of a tiny delay (about 0.5 ms at 1000 Hz).</span></span></label>
+        <label class="toggle"><input type="checkbox" id="angle-snap" aria-describedby="d-angle">
+          <span><span class="t-name">Angle snapping</span>
+          <span class="t-desc" id="d-angle">Straightens slightly wobbly movements into perfectly horizontal or vertical lines. Handy for drawing or design work; most gamers leave it off because it fights small aim corrections.</span></span></label>
+        <label class="toggle"><input type="checkbox" id="ripple" aria-describedby="d-ripple">
+          <span><span class="t-name">Ripple control</span>
+          <span class="t-desc" id="d-ripple">Smooths out cursor jitter, mainly at high DPI. Steadier cursor, but slightly more delay. Only worth turning on if the cursor looks shaky at your DPI.</span></span></label>
       </div>
     </section>
 
